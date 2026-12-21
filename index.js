@@ -1,7 +1,6 @@
 const express = require('express');
 const bodyParser = require('body-parser');
 const supabaseClient = require('@supabase/supabase-js');
-const { isValidStateAbbreviation } = require('usa-state-validator');
 const dotenv = require('dotenv');
 
 const app = express();
@@ -20,10 +19,10 @@ app.get('/', (req, res) => {
   res.sendFile('public/Customers.html', { root: __dirname });
 });
 
-app.get('/customers', async (req, res) => {
-  console.log('Attempting to get all Customers');
+app.get('/api/books', async (req, res) => {
+  console.log('Attempting to get all books');
 
-  const { data, error } = await supabase.from('customer').select();
+  const { data, error } = await supabase.from('books').select();
 
   if (error) {
     console.log(`Error: ${JSON.stringify(error)}`);
@@ -37,30 +36,31 @@ app.get('/customers', async (req, res) => {
   }
 });
 
-app.post('/customer', async (req, res) => {
-  console.log('Attempting to add Customer');
+app.post('/api/books', async (req, res) => {
+  console.log('Attempting to add Book');
   console.log(`Request: ${JSON.stringify(req.body)}`);
 
-  const firstName = req.body.firstName;
-  const lastName = req.body.lastName;
-  const state = req.body.state;
+  const title = req.body.title;
+  const author = req.body.author;
+  const coverId = req.body.cover_id;
+  const year = req.body.first_publish_year;
 
-  if (!isValidStateAbbreviation(state)) {
-    console.log(`State: ${state} is Invalid`);
+  if (!title) {
     res.statusCode = 400;
     res.json({
-      message: `${state} is not a valid 2 Letter Abbreviation for a state`,
+      message: 'A book title is required',
     });
     return;
   }
 
   const { data, error } = await supabase
-    .from('customer')
+    .from('books')
     .insert([
       {
-        customer_first_name: firstName,
-        customer_last_name: lastName,
-        customer_state: state,
+        title: title,
+        author: author,
+        cover_id: coverId,
+        first_publish_year: year
       },
     ])
     .select();
@@ -74,6 +74,44 @@ app.post('/customer', async (req, res) => {
   } else {
     console.log(`Saved Data: ${JSON.stringify(data)}`);
     res.json(data);
+  }
+});
+
+app.get('/api/search', async (req, res) => {
+  try {
+    const query = req.query.query;
+    const type = req.query.type;
+
+    if (!query) {
+      return res.status(400).json({
+        message: 'Search term is required'
+      });
+    }
+
+    let parameter = 'q';
+
+    if (type === 'title') {
+      parameter = 'title';
+    } else if (type === 'author') {
+      parameter = 'author';
+    }
+
+    const url = `https://openlibrary.org/search.json?${parameter}=${encodeURIComponent(query)}&limit=20`;
+
+    const response = await fetch(url);
+
+    if (!response.ok) {
+      throw new Error('Open Library request failed');
+    }
+
+    const data = await response.json();
+    res.json(data);
+
+  } catch (error) {
+    console.log(error);
+    res.status(500).json({
+      message: 'An error occurred while searching for books'
+    });
   }
 });
 
