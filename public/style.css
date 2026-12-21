@@ -1,0 +1,55 @@
+body {
+    background-color: #eaf1f8;
+    font-family: Arial, Helvetica, sans-serif;
+    margin: 0;
+    color: #263b4c;
+}
+
+header {
+    background-color: #315779;
+    color: white;
+    text-align: center;
+    padding: 20px;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    margin: 15px;
+}
+
+.search-section {
+    text-align: center;
+    background-color: white;
+    margin: 30px;
+    padding: 30px;
+    border-radius: 8px;
+}
+
+#bookSearch {
+    width: 60%;
+    padding: 10px;
+    border: 1px solid #a5bfd4;
+    border-radius: 5px;
+}
+
+button {
+    background-color: #527fa5;
+    color: white;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.results-section {
+    margin: 30px;
+}
+
+.info-section {
+    background-color: white;
+    margin: 30px;
+    padding: 30px;
+    border-radius: 8px;
+    line-height: 1.6;
+}
